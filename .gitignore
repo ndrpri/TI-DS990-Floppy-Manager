@@ -1,0 +1,11 @@
+/build/
+/app-build/
+/dist/
+*.class
+*.jar
+*.img
+*.dsk
+*.hfe
+*.dmk
+*.ds990file
+.DS_Store

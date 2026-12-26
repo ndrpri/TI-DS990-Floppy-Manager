@@ -1,0 +1,33 @@
+name: Round-trip tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Java 17 on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile and test
+        shell: pwsh
+        run: |
+          $sources = @(Get-ChildItem -Path src,tests -Filter *.java | ForEach-Object { $_.FullName })
+          javac --release 17 -encoding UTF-8 -d build $sources
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          java -cp build FloppyRoundTrip
